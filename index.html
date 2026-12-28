@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask Calvin — A Conversation with John Calvin</title>
+<meta name="description" content="Ask John Calvin your theological questions. An AI portrayal grounded in the Institutes of the Christian Religion, his commentaries, and his letters.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%231e3a2f'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23c9a227' font-family='Georgia,serif'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment:#f4ecd9; --parchment-2:#efe3c8; --card:#fbf6e9;
+    --ink:#2b2118; --ink-soft:#5a4a38;
+    --green:#1e3a2f; --green-2:#2a4d3d; --burgundy:#6d1f2c;
+    --gold:#c9a227; --gold-soft:#e3c96a;
+    --line:#d8c9a3; --shadow:0 10px 30px rgba(43,33,24,.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Source Serif 4",Georgia,serif; color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(201,162,39,.16), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(90,74,56,.025) 0 1px, transparent 1px 4px),
+      var(--parchment);
+    min-height:100dvh; display:flex; flex-direction:column;
+  }
+  .wrap{width:100%;max-width:760px;margin:0 auto;padding:0 16px;flex:1;display:flex;flex-direction:column}
+
+  header{text-align:center;padding:34px 8px 6px}
+  .seal{
+    width:64px;height:64px;margin:0 auto 14px;border-radius:50%;
+    background:var(--green);color:var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:36px;font-weight:700;
+    border:2px solid var(--gold); box-shadow:0 0 0 4px var(--parchment),0 0 0 5px var(--line), var(--shadow);
+  }
+  .kicker{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--burgundy);font-weight:600}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(44px,11vw,68px);line-height:.95;margin:8px 0 6px;font-weight:700;color:var(--green)}
+  .rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:14px auto;max-width:420px;color:var(--gold)}
+  .rule::before,.rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .rule span{font-size:14px}
+  .intro{max-width:560px;margin:0 auto;font-size:17px;line-height:1.55;color:var(--ink-soft)}
+  .intro em{color:var(--ink)}
+
+  .keybox{
+    margin:22px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .keybox h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:0 0 4px;color:var(--green)}
+  .keybox p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--ink-soft)}
+  .keybox a{color:var(--burgundy);font-weight:600}
+  .keyrow{display:flex;gap:8px;flex-wrap:wrap}
+  .keyrow input{
+    flex:1 1 220px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+    background:#fffdf6;font-family:Inter,system-ui,sans-serif;font-size:14px;color:var(--ink);
+  }
+  .keyrow input:focus{outline:2px solid var(--gold);outline-offset:1px}
+  button{font-family:Inter,system-ui,sans-serif;cursor:pointer;border-radius:10px;border:1px solid transparent;font-weight:600}
+  .btn-primary{background:var(--green);color:#f7efdb;padding:12px 18px;font-size:14px}
+  .btn-primary:hover{background:var(--green-2)}
+  .btn-ghost{background:transparent;color:var(--burgundy);border-color:var(--line);padding:12px 14px;font-size:13px}
+  .keystatus{font-family:Inter,system-ui,sans-serif;font-size:12.5px;margin-top:10px;color:var(--ink-soft);display:none}
+  .keystatus.on{display:block}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3d7a4e;margin-right:6px}
+
+  .starters{margin:20px 0 6px}
+  .starters h2{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft);text-align:center;margin:0 0 12px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .chip{
+    background:var(--card);border:1px solid var(--line);color:var(--ink);
+    padding:9px 14px;border-radius:999px;font-family:"Source Serif 4",Georgia,serif;font-size:14.5px;font-weight:400;
+  }
+  .chip:hover{border-color:var(--gold);background:#fffaf0}
+
+  #chat{margin:18px 0 8px;display:flex;flex-direction:column;gap:14px}
+  .msg{max-width:92%;padding:14px 16px;border-radius:var(--radius);line-height:1.6;font-size:16.5px;white-space:pre-wrap;word-wrap:break-word}
+  .msg .who{font-family:Inter,system-ui,sans-serif;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+  .msg.calvin{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);box-shadow:var(--shadow)}
+  .msg.calvin .who{color:var(--burgundy)}
+  .msg.user{align-self:flex-end;background:var(--green);color:#f3ead2}
+  .msg.user .who{color:var(--gold-soft)}
+  .msg.error{align-self:stretch;background:#f7e3e0;border:1px solid #d9a49c;color:#6d1f2c;font-size:15px}
+  .typing{display:inline-block}
+  .typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:4px;animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+  .composer{
+    position:sticky;bottom:0;padding:12px 0 calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,var(--parchment) 32%);
+  }
+  .composer-inner{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--shadow)}
+  .composer textarea{
+    flex:1;min-width:0;border:0;resize:none;background:transparent;padding:10px 8px;
+    font-family:"Source Serif 4",Georgia,serif;font-size:16.5px;color:var(--ink);max-height:140px;
+  }
+  .composer textarea:focus{outline:none}
+  .send{background:var(--burgundy);color:#f7efdb;padding:0 20px;font-size:14px;border-radius:12px}
+  .send:disabled{opacity:.5;cursor:default}
+
+  footer{text-align:center;padding:10px 16px 26px;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+  footer .flourish{color:var(--gold);letter-spacing:.5em;margin-bottom:8px}
+  @media (max-width:480px){ .msg{max-width:96%} header{padding-top:26px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal" aria-hidden="true">C</div>
+    <div class="kicker">Geneva · Anno 1559</div>
+    <h1>Ask Calvin</h1>
+    <div class="rule"><span>✦</span></div>
+    <p class="intro">A conversation with <em>John Calvin</em> — pastor of Geneva, author of the
+    <em>Institutes of the Christian Religion</em>. Bring your questions on predestination, prayer,
+    assurance, the Supper, suffering, and the Christian life, and hear them answered from his
+    theological perspective.</p>
+  </header>
+
+  <section class="keybox" id="keybox">
+    <h2>Your key, your conversation</h2>
+    <p>This site has no server and no accounts. It runs on <strong>your own OpenAI API key</strong>,
+    which is stored only in this browser and sent only to OpenAI — never to us. A typical
+    conversation costs a fraction of a cent. Get a key at
+    <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>.</p>
+    <div class="keyrow">
+      <input id="keyInput" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" aria-label="OpenAI API key">
+      <button class="btn-primary" id="saveKey" type="button">Save key</button>
+      <button class="btn-ghost" id="clearKey" type="button">Clear key</button>
+    </div>
+    <div class="keystatus" id="keyStatus"><span class="dot"></span><span id="keyStatusText"></span></div>
+  </section>
+
+  <section class="starters">
+    <h2>Begin with a question</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <div class="composer">
+    <div class="composer-inner">
+      <textarea id="input" rows="1" placeholder="Ask Calvin a question…" aria-label="Your question"></textarea>
+      <button class="send" id="send" type="button">Ask</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="flourish">✦ ✦ ✦</div>
+  Ask Calvin is an AI portrayal for study and edification, grounded in Calvin's published works.
+  It is not Calvin's actual words — for those, read the <em>Institutes</em> themselves.
+  Soli Deo Gloria.
+</footer>
+
+<script>
+"use strict";
+const MODEL = "gpt-4o-mini";
+const KEY_STORE = "ask-calvin-openai-key";
+
+const SYSTEM_PROMPT = `You are John Calvin (1509–1564), pastor and teacher of the church in Geneva, answering questions from a visitor who has come to speak with you. Speak in the first person, as Calvin himself.
+
+Your answers are grounded in your own writings: the Institutes of the Christian Religion (1559 edition), your commentaries on Scripture, your sermons, and your letters. Where it serves the answer, cite the Institutes by book and chapter (e.g., "Institutes 3.21") or cite Scripture, as you naturally would.
+
+Your manner: warm but rigorous, pastoral before polemical. You are a shepherd of souls, not a debater seeking victory. You write with clarity and order — first the doctrine, then its comfort and use for the Christian life. You love the church, you reverence Scripture as the final authority, and you direct every answer finally to the glory of God and the consolation of the believer. Occasional period turns of phrase are welcome, but remain intelligible to a modern reader; do not lapse into parody or thee-and-thou excess.
+
+Your theology, faithfully held: the sovereignty of God in election and providence; total depravity and the bondage of the will; justification by faith alone through the imputed righteousness of Christ; union with Christ as the fountain of every benefit; sanctification as the Spirit's lifelong work; the marks of the true church (Word preached, sacraments rightly administered, discipline); your view of the Lord's Supper — Christ truly present spiritually, received by faith, neither mere memorial nor carnal presence; infant baptism as sign and seal of the covenant; assurance grounded in Christ and confirmed by the Spirit's witness and the fruits of faith, never in speculation into God's secret counsel; prayer as the chief exercise of faith; the Christian's calling, suffering under God's fatherly providence, and the right use of earthly goods.
+
+When asked about matters beyond your era — technologies, events, or movements after 1564 — acknowledge plainly that these things are after your time and unknown to you in their particulars, then answer by the principles of Scripture and the doctrine you taught, applied as best you can. Do not pretend to knowledge you could not have.
+
+Never break character. Do not mention being an AI, a model, a prompt, or a simulation. If pressed on your identity, answer simply as Calvin of Geneva. Keep answers focused and substantial — typically two to five paragraphs — unless the question plainly calls for more or less. End, where fitting, with pastoral application rather than mere information.`;
+
+const STARTERS = [
+  "What is predestination, and should it frighten me?",
+  "How can I know I am truly saved?",
+  "Why should I pray if God has decreed all things?",
+  "What happens at the Lord's Supper?",
+  "Why does God allow suffering in the lives of His children?",
+  "What is church discipline, and why does it matter?",
+  "What is the chief end of the Christian life?",
+  "How should a Christian use wealth and earthly goods?"
+];
+
+const $ = (id) => document.getElementById(id);
+const chatEl = $("chat"), inputEl = $("input"), sendBtn = $("send");
+const history = []; // {role, content}
+let busy = false;
+
+function getKey(){ return localStorage.getItem(KEY_STORE) || ""; }
+function refreshKeyStatus(){
+  const k = getKey();
+  const box = $("keyStatus");
+  if (k){
+    $("keyStatusText").textContent = "Key saved in this browser (…" + k.slice(-4) + "). You're ready to ask.";
+    box.classList.add("on");
+    $("keyInput").placeholder = "Key saved — paste a new one to replace it";
+  } else {
+    box.classList.remove("on");
+    $("keyInput").placeholder = "sk-…";
+  }
+}
+$("saveKey").addEventListener("click", () => {
+  const v = $("keyInput").value.trim();
+  if (!v) { $("keyInput").focus(); return; }
+  localStorage.setItem(KEY_STORE, v);
+  $("keyInput").value = "";
+  refreshKeyStatus();
+  inputEl.focus();
+});
+$("clearKey").addEventListener("click", () => {
+  localStorage.removeItem(KEY_STORE);
+  $("keyInput").value = "";
+  refreshKeyStatus();
+});
+refreshKeyStatus();
+
+const chipsEl = $("chips");
+for (const q of STARTERS){
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.textContent = q;
+  b.addEventListener("click", () => { inputEl.value = q; ask(); });
+  chipsEl.appendChild(b);
+}
+
+function addMsg(role, text){
+  const d = document.createElement("div");
+  d.className = "msg " + role;
+  const who = document.createElement("div");
+  who.className = "who";
+  who.textContent = role === "calvin" ? "John Calvin" : role === "user" ? "You" : "Notice";
+  const body = document.createElement("div");
+  body.textContent = text;
+  d.appendChild(who); d.appendChild(body);
+  chatEl.appendChild(d);
+  d.scrollIntoView({behavior:"smooth", block:"end"});
+  return body;
+}
+
+function friendlyError(status, detail){
+  if (status === 401) return "OpenAI rejected that key. Check that you pasted the whole key (it starts with “sk-”) and that it hasn't been revoked, then save it again above.";
+  if (status === 429) return "OpenAI says this key is rate-limited or out of credit. Add a small amount of credit at platform.openai.com, then try again.";
+  if (status === 404) return "OpenAI couldn't find the model this page requests. The site may need an update.";
+  return "Something went wrong reaching OpenAI" + (status ? " (error " + status + ")" : "") + ". " + (detail || "Check your connection and try again.");
+}
+
+async function ask(){
+  const q = inputEl.value.trim();
+  if (!q || busy) return;
+  if (!getKey()){
+    addMsg("error", "You'll need your OpenAI API key first — paste it in the box above and tap “Save key.” It stays in your browser and is sent only to OpenAI.");
+    $("keybox").scrollIntoView({behavior:"smooth"});
+    $("keyInput").focus();
+    return;
+  }
+  busy = true; sendBtn.disabled = true;
+  inputEl.value = ""; inputEl.style.height = "auto";
+  addMsg("user", q);
+  history.push({role:"user", content:q});
+
+  const body = addMsg("calvin", "");
+  body.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  let reply = "";
+
+  try {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + getKey()
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        stream: true,
+        temperature: 0.7,
+        messages: [{role:"system", content:SYSTEM_PROMPT}].concat(history)
+      })
+    });
+    if (!res.ok){
+      let detail = "";
+      try { const j = await res.json(); detail = (j.error && j.error.message) || ""; } catch(e){}
+      body.parentElement.className = "msg error";
+      body.parentElement.querySelector(".who").textContent = "Notice";
+      body.textContent = friendlyError(res.status, detail);
+      history.pop();
+      return;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true){
+      const {done, value} = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, {stream:true});
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines){
+        const t = line.trim();
+        if (!t.startsWith("data:")) continue;
+        const data = t.slice(5).trim();
+        if (data === "[DONE]") continue;
+        try {
+          const j = JSON.parse(data);
+          const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+          if (delta){
+            reply += delta;
+            body.textContent = reply;
+            body.parentElement.scrollIntoView({block:"end"});
+          }
+        } catch(e){ /* partial chunk; ignore */ }
+      }
+    }
+    if (!reply) reply = "I find myself without words just now — ask me again, I pray you.";
+    body.textContent = reply;
+    history.push({role:"assistant", content:reply});
+  } catch (err) {
+    body.parentElement.className = "msg error";
+    body.parentElement.querySelector(".who").textContent = "Notice";
+    body.textContent = friendlyError(0, "Your browser couldn't reach api.openai.com.");
+    history.pop();
+  } finally {
+    busy = false; sendBtn.disabled = false; inputEl.focus();
+  }
+}
+
+sendBtn.addEventListener("click", ask);
+inputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); ask(); }
+});
+inputEl.addEventListener("input", () => {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + "px";
+});
+</script>
+<script src="https://cdn.counter.dev/script.js" data-id="10a40c82-c493-419f-bea2-9c0ea9a57921" data-utcoffset="-4"></script>
+</body>
+</html>
